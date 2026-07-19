@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Scraper</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Web Scraper</h1>
+        <p>Enter a URL, scrape it, and browse saved results.</p>
+      </header>
+
+      <form id="scrape-form">
+        <label for="url">Website URL</label>
+        <div class="row">
+          <input
+            id="url"
+            name="url"
+            type="url"
+            placeholder="https://example.com"
+            required
+          />
+          <button type="submit" id="submit-btn">Scrape</button>
+        </div>
+        <p id="form-error" class="error" hidden></p>
+      </form>
+
+      <section>
+        <div class="section-head">
+          <h2>Results</h2>
+          <button type="button" id="refresh-btn" class="ghost">Refresh</button>
+        </div>
+        <div id="list" class="list">
+          <p class="muted">No scrapes yet.</p>
+        </div>
+      </section>
+
+      <dialog id="detail-dialog">
+        <article id="detail"></article>
+        <form method="dialog">
+          <button>Close</button>
+        </form>
+      </dialog>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
