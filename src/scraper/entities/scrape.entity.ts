@@ -34,6 +34,10 @@ export class Scrape {
   @Column({ type: 'text', nullable: true })
   errorMessage: string | null;
 
+  /** How long the scrape took (network + parse), in milliseconds */
+  @Column({ type: 'int', nullable: true })
+  durationMs: number | null;
+
   @CreateDateColumn()
   createdAt: Date;
 }

@@ -54,6 +54,7 @@ function renderDetail(item) {
     <p class="item-meta">${badge(item.status)} <span>${escapeHtml(item.url)}</span></p>
     <p><strong>Description</strong><br>${escapeHtml(item.description || '—')}</p>
     <p><strong>HTTP status</strong>: ${item.statusCode ?? '—'}</p>
+    <p><strong>Duration</strong>: ${item.durationMs != null ? `${item.durationMs} ms` : '—'}</p>
     ${item.errorMessage ? `<p class="error">${escapeHtml(item.errorMessage)}</p>` : ''}
     <p><strong>Content preview</strong></p>
     <pre>${escapeHtml(item.content || '—')}</pre>

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import * as cheerio from 'cheerio';
+import { load } from 'cheerio';
 
 export type ScrapedPage = {
   title: string | null;
@@ -23,13 +23,29 @@ export class ScraperEngine {
       responseType: 'text',
       headers: {
         'User-Agent':
-          'Mozilla/5.0 (compatible; WebScraperService/1.0; +http://localhost)',
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         Accept: 'text/html,application/xhtml+xml',
       },
-      validateStatus: (status) => status < 500,
+      // Accept all HTTP statuses; we handle 401/403 ourselves
+      validateStatus: () => true,
     });
 
-    const $ = cheerio.load(response.data);
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(
+        `Site blocked the scraper (HTTP ${response.status}). ChatGPT and similar apps require login and cannot be scraped this way.`,
+      );
+    }
+
+    if (response.status >= 400) {
+      throw new Error(`Failed to fetch page (HTTP ${response.status})`);
+    }
+
+    const html =
+      typeof response.data === 'string'
+        ? response.data
+        : String(response.data ?? '');
+
+    const $ = load(html);
 
     $('script, style, noscript, iframe, svg').remove();
 
@@ -43,14 +59,20 @@ export class ScraperEngine {
       $('meta[property="og:description"]').attr('content')?.trim() ||
       null;
 
-    const content = $('body').text().replace(/\s+/g, ' ').trim().slice(0, 5000) || null;
+    const content =
+      $('body').text().replace(/\s+/g, ' ').trim().slice(0, 5000) || null;
 
     const origin = new URL(url).origin;
     const links = new Set<string>();
 
     $('a[href]').each((_, el) => {
       const href = $(el).attr('href');
-      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('javascript:')) {
+      if (
+        !href ||
+        href.startsWith('#') ||
+        href.startsWith('mailto:') ||
+        href.startsWith('javascript:')
+      ) {
         return;
       }
       try {

@@ -12,14 +12,15 @@ import { Scrape } from './scraper/entities/scrape.entity';
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'postgres',
+        type: 'postgres' as const,
         host: config.get<string>('DB_HOST', 'localhost'),
         port: config.get<number>('DB_PORT', 5432),
         username: config.get<string>('DB_USER', 'scraper'),
         password: config.get<string>('DB_PASSWORD', 'scraper'),
         database: config.get<string>('DB_NAME', 'scraper_db'),
         entities: [Scrape],
-        synchronize: true,
+        synchronize: false,
+        autoLoadEntities: true,
       }),
     }),
     ServeStaticModule.forRoot({
